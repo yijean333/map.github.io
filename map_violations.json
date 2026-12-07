@@ -54,6 +54,12 @@
     "21": [],
     "12": [
       {
+        "id": 7021,
+        "time": "2026-12-07T17:00:23+08:00",
+        "category": "collision",
+        "image_url": "https://cdn.discordapp.com/attachments/1496789686784360570/1579422309733765231/collision_f19076_t451_443_1796634021287.jpg?ex=6b17c726&is=6b1675a6&hm=adb012123682704fb70c8233936f725e667eec3d00eb869a901509560e2d50f5&"
+      },
+      {
         "id": 7020,
         "time": "2026-12-07T17:00:05+08:00",
         "category": "wrong_way",
