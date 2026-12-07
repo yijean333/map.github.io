@@ -164,6 +164,14 @@
       return s || '未提供';
     }
     function recordTime(item) { return String(item.time ?? item.created_at ?? ''); }
+    // 僅調整一般監視器顯示時間；保留完整時間供排序及日期判斷使用。
+    function displayTime(item) {
+      const raw = recordTime(item);
+      if (!raw) return '';
+      const match = raw.match(/^\d{4}-\d{2}-\d{2}[T ](\d{2}:\d{2}:\d{2})/);
+      // Map Sync 已將事件時間轉換為 Asia/Taipei，直接取時分秒。
+      return match ? match[1] : raw;
+    }
     function recordsFor(cam) {
       // 明細屬選用欄位。支援按 ID/名稱分組，或包含 camera_id 的事件陣列。
       // 只有 counts 的 JSON 不會憑空產生事件時間、類別或影像。
@@ -237,7 +245,7 @@
           for (const item of rows) {
             const div = el('div', undefined, 'violation-item');
             line(div, '事件類型：', categoryName(item.category ?? item.type));
-            if (recordTime(item)) line(div, '時間：', recordTime(item));
+            if (recordTime(item)) line(div, '時間：', displayTime(item));
             if (item.vehicle ?? item.class_name) line(div, '車種：', item.vehicle ?? item.class_name);
             safeImage(div, item.image_url); sidebar.append(div);
           }
@@ -255,7 +263,7 @@
         const rows = recordsFor(cam);
         if (rows.length) {
           line(div, '最新事件：', categoryName(rows[0].category ?? rows[0].type));
-          if (recordTime(rows[0])) line(div, '時間：', recordTime(rows[0]));
+          if (recordTime(rows[0])) line(div, '時間：', displayTime(rows[0]));
         }
         const btn = el('button', '查看全部', 'view-all-btn'); btn.type = 'button';
         btn.addEventListener('click', () => showSidebar('camera', String(cam.id))); div.append(btn);
