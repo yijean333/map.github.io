@@ -340,7 +340,7 @@
     }
 
     // 牛牛原有功能：保留 cow.jpg、三個原始座標，以及舊版今日紀錄查詢。
-    const cowIcon = L.icon({iconUrl: 'cow.jpg', iconSize: [16, 16], iconAnchor: [17, 34], popupAnchor: [0, -30]});
+    const cowIcon = L.icon({iconUrl: 'cow.jpg', iconSize: [35, 35], iconAnchor: [17, 34], popupAnchor: [0, -30]});
     function cowRecords(name) {
       const rows = cowData?.[name];
       return Array.isArray(rows) ? rows.filter(item => recordTime(item).startsWith(today()))
