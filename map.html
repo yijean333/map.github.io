@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>校園交通違規路段監控地圖</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+    #map { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+    #sidebar {
+      position: absolute;
+      top: 0; right: 0; width: 320px; height: 100%;
+      background: white; box-shadow: -2px 0 5px rgba(0,0,0,0.3);
+      overflow-y: auto; display: none; padding: 16px; z-index: 1000;
+    }
+    #sidebar h2 { margin-top: 0; }
+    .violation-item { margin-bottom: 16px; border-bottom: 1px solid #ddd; padding-bottom: 8px; }
+    .violation-item img { width: 100%; margin-top: 8px; }
+    .view-all-btn {
+      display: inline-block; margin-top: 8px;
+      padding: 4px 8px; background: #4287f5; color: white;
+      text-decoration: none; border-radius: 4px; cursor: pointer;
+    }
+    
+    #reset-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      background: #4287f5;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1001;  
+      transition: background-color 0.2s;
+    }
+    #reset-btn:hover { background: #2f6fe0; }
+
+    #discord-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: #5865F2;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%; 
+      text-decoration: none;
+      font-size: 18px;
+      z-index: 1001;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      transition: background-color 0.2s;
+    }
+    #discord-button:hover { background-color: #4752d4; }
+    #discord-button i { margin: 0; }
+    
+    #sidebar { box-sizing: border-box; width: min(320px, 100vw); padding-top: 58px; padding-bottom: 65px; }
+    .sidebar-close { position: absolute; top: 16px; left: 16px; background: #eee; border: 0; border-radius: 4px; font-size: 24px; cursor: pointer; }
+    .view-all-btn { border: 0; }
+    #map-status { position: absolute; bottom: 24px; left: 12px; max-width: calc(100% - 76px); z-index: 900; background: rgba(255,255,255,.95); color: #333; border-radius: 6px; padding: 7px 10px; font-size: 13px; box-shadow: 0 1px 5px #0003; }
+    .camera-icon { background: transparent; border: 0; }
+    .camera-pin { width: 32px; height: 32px; border-radius: 50%; box-sizing: border-box; border: 2px solid white; color: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 5px #0006; font-size: 15px; }
+    .camera-pin.normal { background: #777; }
+    .camera-pin.alert { background: #d62828; }
+    .camera-pin.unknown { background: #777; border-style: dashed; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="map-status" role="status">正在載入地圖資料…</div>
+  <button id="reset-btn" title="回到地圖初始位置">
+    <i class="fa-solid fa-crosshairs"></i>
+  </button>
+  <div id="sidebar"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // 一般監視器從同層 JSON 讀取；牛牛維持原本的圖示、位置與舊資料來源。
+    const DATA_URL = './map_violations.json';
+    const COW_DATA_URL = 'https://yijean333.github.io/backend/violations.json';
+    const REFRESH_MS = 60 * 1000;
+    const HOME = [24.1811, 120.6029];
+    const HOME_ZOOM = 18;
+
+    // 東海新增路段：若資料庫尚未填經緯度，可在此手動補上。
+    // id 必須是資料庫 cameras.id；請將名稱及經緯度換成實際值。
+    // 有相同 id 時，下列設定會覆蓋 JSON 的名稱/座標，警報數仍由 JSON 提供。
+    const extraCameras = [
+      // { id: 23, name: '新路段名稱', lat: 24.1800, lng: 120.6000 },
+    ];
+    const cows = [
+      { name: '測試牛1', lat: 24.1800, lng: 120.6013 },
+      { name: '測試牛2', lat: 24.1800, lng: 120.6015 },
+      { name: '測試牛3', lat: 24.1800, lng: 120.6017 },
+    ];
+
+    const map = L.map('map').setView(HOME, HOME_ZOOM);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, minZoom: 14,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    const sidebar = document.getElementById('sidebar');
+    const status = document.getElementById('map-status');
+    const markers = new Map();
+    const cowMarkers = new Map();
+    let snapshot = null, dataError = false, loading = false, firstLoad = true;
+    let cowData = null, cowError = false, cowLoading = false, activeSidebar = null;
+
+    function taipeiDate() {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(new Date()).filter(p => p.type !== 'literal')
+        .reduce((o, p) => (o[p.type] = p.value, o), {});
+    }
+    function today() { const d = taipeiDate(); return `${d.year}-${d.month}-${d.day}`; }
+    function isCurrent() { return snapshot && snapshot.date === today(); }
+    function el(tag, text, cls) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (cls) node.className = cls;
+      return node;
+    }
+    function line(parent, label, value) {
+      const p = el('div'); p.append(el('b', label), document.createTextNode(String(value))); parent.append(p);
+    }
+    function safeImage(parent, url) {
+      if (!url) return;
+      try {
+        const u = new URL(url, location.href);
+        if (!['https:', 'http:'].includes(u.protocol)) return;
+        const img = el('img'); img.src = u.href; img.alt = '事件影像'; img.loading = 'lazy';
+        img.addEventListener('error', () => img.remove()); parent.append(img);
+      } catch (_) { /* 無效網址不顯示 */ }
+    }
+    function categoryName(value) {
+      const s = String(value || '').trim();
+      if (['wrong_way', 'wrongway', '逆向'].includes(s.toLowerCase())) return '逆向行駛';
+      if (['collision', 'crash', '碰撞'].includes(s.toLowerCase())) return '碰撞事件';
+      return s || '未提供';
+    }
+    function recordTime(item) { return String(item.time ?? item.created_at ?? ''); }
+    function recordsFor(cam) {
+      // 明細屬選用欄位。支援按 ID/名稱分組，或包含 camera_id 的事件陣列。
+      // 只有 counts 的 JSON 不會憑空產生事件時間、類別或影像。
+      if (!snapshot || !isCurrent()) return [];
+      for (const source of [snapshot.events, snapshot.violations, snapshot.records]) {
+        let rows;
+        if (Array.isArray(source)) {
+          rows = source.filter(r => r && String(r.camera_id ?? '') === String(cam.id));
+        } else if (source && typeof source === 'object') {
+          rows = source[String(cam.id)] ?? source[cam.name];
+        }
+        if (Array.isArray(rows) && rows.length) return rows.filter(r => r && typeof r === 'object')
+          .sort((a, b) => recordTime(b).localeCompare(recordTime(a)));
+      }
+      return [];
+    }
+    function countFor(cam) {
+      if (!snapshot || !isCurrent()) return null;
+      const n = snapshot.counts[String(cam.id)];
+      return Number.isInteger(n) && n >= 0 ? n : null;
+    }
+    function cameraIcon(cam) {
+      const n = countFor(cam);
+      const cls = n === null ? 'unknown' : n > 0 ? 'alert' : 'normal';
+      return L.divIcon({ className: 'camera-icon',
+        html: `<span class="camera-pin ${cls}"><i class="fa-solid fa-video" aria-hidden="true"></i></span>`,
+        iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -17] });
+    }
+    function currentCameras() {
+      const byId = new Map();
+      for (const cam of [...(snapshot ? snapshot.cameras : []), ...extraCameras]) {
+        if (!cam || cam.id === undefined || cam.id === null) continue;
+        const id = String(cam.id); byId.set(id, { ...byId.get(id), ...cam });
+      }
+      return [...byId.values()].filter(c => typeof c.name === 'string' &&
+        typeof c.lat === 'number' && typeof c.lng === 'number' &&
+        Number.isFinite(c.lat) && Number.isFinite(c.lng) && Math.abs(c.lat) <= 90 && Math.abs(c.lng) <= 180);
+    }
+    function resetMap() {
+      const points = [...markers.values()].map(x => x.marker.getLatLng());
+      if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [45, 55], maxZoom: HOME_ZOOM });
+      else map.setView(HOME, HOME_ZOOM);
+    }
+    function hideSidebar() { activeSidebar = null; sidebar.style.display = 'none'; }
+    map.on('click', hideSidebar);
+    document.getElementById('reset-btn').addEventListener('click', () => { hideSidebar(); resetMap(); });
+    function showSidebar(kind, key) {
+      activeSidebar = {kind, key}; sidebar.replaceChildren();
+      const close = el('button', '×', 'sidebar-close'); close.type = 'button'; close.setAttribute('aria-label', '關閉側欄');
+      close.addEventListener('click', hideSidebar); sidebar.append(close);
+      if (kind === 'cow') {
+        sidebar.append(el('h2', `${key} 違規紀錄`));
+        const rows = cowRecords(key);
+        if (!rows.length) sidebar.append(el('p', cowData ? '今天尚未發現違規事件' : '資料尚未載入'));
+        for (const item of rows) {
+          const div = el('div', undefined, 'violation-item');
+          line(div, '時間：', recordTime(item)); line(div, '車種：', item.vehicle ?? '未提供');
+          safeImage(div, item.image_url); sidebar.append(div);
+        }
+      } else {
+        const entry = markers.get(String(key));
+        if (!entry) { hideSidebar(); return; }
+        const cam = entry.cam, n = countFor(cam), rows = recordsFor(cam);
+        sidebar.append(el('h2', `${cam.name} 違規紀錄`));
+        line(sidebar, '資料日期：', snapshot?.date ?? '未載入');
+        line(sidebar, '今日警報數：', n === null ? '尚未取得今日資料' : `${n} 筆`);
+        if (dataError) sidebar.append(el('p', '更新失敗，目前顯示最後成功載入的資料。'));
+        if (n === 0) sidebar.append(el('p', '今天尚未發現違規事件'));
+        else if (n !== null && !rows.length) sidebar.append(el('p', '目前 JSON 僅提供警報數量，未提供逐筆事件明細。'));
+        if (n > 0 && rows.length) {
+          for (const item of rows) {
+            const div = el('div', undefined, 'violation-item');
+            line(div, '事件類型：', categoryName(item.category ?? item.type));
+            if (recordTime(item)) line(div, '時間：', recordTime(item));
+            if (item.vehicle ?? item.class_name) line(div, '車種：', item.vehicle ?? item.class_name);
+            safeImage(div, item.image_url); sidebar.append(div);
+          }
+          if (rows.length < n) sidebar.append(el('p', `目前僅提供 ${rows.length} 筆事件明細。`));
+        }
+      }
+      sidebar.style.display = 'block';
+    }
+    function cameraPopup(cam) {
+      const div = el('div'); div.append(el('b', cam.name));
+      const n = countFor(cam);
+      line(div, '今日警報數：', n === null ? '尚未取得今日資料' : `${n} 筆`);
+      if (n === 0) div.append(el('div', '今天尚未發現違規事件'));
+      if (n > 0) {
+        const rows = recordsFor(cam);
+        if (rows.length) {
+          line(div, '最新事件：', categoryName(rows[0].category ?? rows[0].type));
+          if (recordTime(rows[0])) line(div, '時間：', recordTime(rows[0]));
+        }
+        const btn = el('button', '查看全部', 'view-all-btn'); btn.type = 'button';
+        btn.addEventListener('click', () => showSidebar('camera', String(cam.id))); div.append(btn);
+      }
+      if (dataError) div.append(el('small', '同步暫時失敗'));
+      return div;
+    }
+    function renderCameras() {
+      const cameras = currentCameras(), ids = new Set(cameras.map(c => String(c.id)));
+      for (const [id, entry] of markers) if (!ids.has(id)) { map.removeLayer(entry.marker); markers.delete(id); }
+      for (const cam of cameras) {
+        const id = String(cam.id); let entry = markers.get(id);
+        if (!entry) {
+          const marker = L.marker([cam.lat, cam.lng], {icon: cameraIcon(cam), title: cam.name}).addTo(map);
+          entry = {marker, cam}; markers.set(id, entry);
+          marker.bindPopup(cameraPopup(cam));
+          marker.on('popupopen', () => marker.setPopupContent(cameraPopup(entry.cam)));
+        } else {
+          entry.cam = cam; entry.marker.setLatLng([cam.lat, cam.lng]);
+          entry.marker.setIcon(cameraIcon(cam)); entry.marker.setPopupContent(cameraPopup(cam));
+        }
+      }
+      if (firstLoad && snapshot && markers.size) { firstLoad = false; resetMap(); }
+      if (activeSidebar?.kind === 'camera') showSidebar('camera', activeSidebar.key);
+    }
+    function renderStatus() {
+      if (!snapshot) { status.textContent = dataError ? '地圖資料載入失敗，將自動重試' : '正在載入地圖資料…'; return; }
+      const counts = Object.values(snapshot.counts);
+      const total = counts.reduce((sum, n) => sum + (Number.isInteger(n) && n >= 0 ? n : 0), 0);
+      const prefix = isCurrent() ? `${snapshot.date}｜今日警報 ${total} 筆` : `資料日期 ${snapshot.date}｜尚未取得今日資料`;
+      status.textContent = `${prefix}｜${markers.size} 支監視器${dataError ? '｜更新失敗，保留上次資料' : ''}`;
+    }
+    async function loadViolationData() {
+      if (loading) return; loading = true;
+      try {
+        const res = await fetch(DATA_URL, {cache: 'no-store'});
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || typeof data.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date) ||
+            !Array.isArray(data.cameras) || !data.counts || typeof data.counts !== 'object' || Array.isArray(data.counts)) {
+          throw new Error('map_violations.json 格式不符');
+        }
+        snapshot = data; dataError = false;
+      } catch (err) { dataError = true; console.error('載入地圖 JSON 失敗:', err); }
+      finally { loading = false; renderCameras(); renderStatus(); }
+    }
+
+    // 牛牛原有功能：保留 cow.jpg、三個原始座標，以及舊版今日紀錄查詢。
+    const cowIcon = L.icon({iconUrl: 'cow.jpg', iconSize: [35, 35], iconAnchor: [17, 34], popupAnchor: [0, -30]});
+    function cowRecords(name) {
+      const rows = cowData?.[name];
+      return Array.isArray(rows) ? rows.filter(item => recordTime(item).startsWith(today()))
+        .sort((a, b) => recordTime(b).localeCompare(recordTime(a))) : [];
+    }
+    function cowPopup(cam) {
+      const div = el('div'); div.append(el('b', cam.name));
+      const rows = cowRecords(cam.name);
+      if (!cowData) div.append(el('div', cowError ? '資料載入失敗' : '資料尚未載入'));
+      else if (!rows.length) div.append(el('div', '今天尚未發現違規事件'));
+      else {
+        line(div, '最後違規時間：', recordTime(rows[0])); line(div, '車種：', rows[0].vehicle ?? '未提供');
+        const btn = el('button', '查看全部', 'view-all-btn'); btn.type = 'button';
+        btn.addEventListener('click', () => showSidebar('cow', cam.name)); div.append(btn);
+      }
+      return div;
+    }
+    for (const cam of cows) {
+      const marker = L.marker([cam.lat, cam.lng], {icon: cowIcon}).addTo(map).bindPopup(cowPopup(cam));
+      cowMarkers.set(cam.name, {marker, cam});
+      marker.on('popupopen', () => { marker.setPopupContent(cowPopup(cam)); loadCowData(); });
+    }
+    async function loadCowData() {
+      if (cowLoading) return; cowLoading = true;
+      try {
+        const res = await fetch(COW_DATA_URL, {cache: 'no-store'});
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json(); if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('舊版格式錯誤');
+        cowData = data; cowError = false;
+      } catch (err) { cowError = true; console.warn('牛牛舊版資料載入失敗:', err); }
+      finally {
+        cowLoading = false;
+        for (const {marker, cam} of cowMarkers.values()) marker.setPopupContent(cowPopup(cam));
+        if (activeSidebar?.kind === 'cow') showSidebar('cow', activeSidebar.key);
+      }
+    }
+    loadViolationData();
+    loadCowData();
+    setInterval(() => { loadViolationData(); loadCowData(); }, REFRESH_MS);
+  </script>
+
+<a href="https://discord.gg/Sxb7GxagfY" target="_blank" id="discord-button" title="點我加入 Discord 探索更多功能">
+  <i class="fa-brands fa-discord"></i>
+</a>
+
+</body>
+</html>
+
+
+
