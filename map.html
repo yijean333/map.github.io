@@ -88,8 +88,10 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
+  (() => {
     // 一般監視器從同層 JSON 讀取；牛牛維持原本的圖示、位置與舊資料來源。
     const DATA_URL = './map_violations.json';
+    const FALLBACK_DATA_URL = 'https://raw.githubusercontent.com/yijean333/map.github.io/main/map_violations.json';
     const COW_DATA_URL = 'https://yijean333.github.io/backend/violations.json';
     const REFRESH_MS = 60 * 1000;
     const HOME = [24.1811, 120.6029];
@@ -98,6 +100,16 @@
     // 東海新增路段：若資料庫尚未填經緯度，可在此手動補上。
     // id 必須是資料庫 cameras.id；請將名稱及經緯度換成實際值。
     // 有相同 id 時，下列設定會覆蓋 JSON 的名稱/座標，警報數仍由 JSON 提供。
+    // 已知位置只作為載入失敗時的備援；沒有資料時不顯示 0 筆警報。
+    const fallbackCameras = [
+      {id: 4, name: '一校大門出入口', lat: 24.1824, lng: 120.6025},
+      {id: 11, name: '力行路運建學程', lat: 24.1795, lng: 120.6048},
+      {id: 13, name: '力行路滑板場', lat: 24.1796, lng: 120.6048},
+      {id: 19, name: '73-2科技路', lat: 24.1788, lng: 120.5962},
+      {id: 20, name: '76-19圖書館後門右側', lat: 24.1796, lng: 120.5952},
+      {id: 21, name: '78-24力行路st', lat: 24.1817, lng: 120.5956},
+      {id: 12, name: '力行路s灣', lat: 24.1796, lng: 120.6035},
+    ];
     const extraCameras = [
       // { id: 23, name: '新路段名稱', lat: 24.1800, lng: 120.6000 },
     ];
@@ -113,7 +125,7 @@
       attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
     const sidebar = document.getElementById('sidebar');
-    const status = document.getElementById('map-status');
+    const statusEl = document.getElementById('map-status');
     const markers = new Map();
     const cowMarkers = new Map();
     let snapshot = null, dataError = false, loading = false, firstLoad = true;
@@ -177,12 +189,12 @@
       const n = countFor(cam);
       const cls = n === null ? 'unknown' : n > 0 ? 'alert' : 'normal';
       return L.divIcon({ className: 'camera-icon',
-        html: `<span class="camera-pin ${cls}"><i class="fa-solid fa-video" aria-hidden="true"></i></span>`,
+        html: `<span class="camera-pin ${cls}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2" fill="currentColor"/><path d="M17 10l5-3v10l-5-3z" fill="currentColor"/></svg></span>`,
         iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -17] });
     }
     function currentCameras() {
       const byId = new Map();
-      for (const cam of [...(snapshot ? snapshot.cameras : []), ...extraCameras]) {
+      for (const cam of [...(snapshot ? snapshot.cameras : fallbackCameras), ...extraCameras]) {
         if (!cam || cam.id === undefined || cam.id === null) continue;
         const id = String(cam.id); byId.set(id, { ...byId.get(id), ...cam });
       }
@@ -266,25 +278,61 @@
           entry.marker.setIcon(cameraIcon(cam)); entry.marker.setPopupContent(cameraPopup(cam));
         }
       }
-      if (firstLoad && snapshot && markers.size) { firstLoad = false; resetMap(); }
+      if (firstLoad && markers.size) { firstLoad = false; resetMap(); }
       if (activeSidebar?.kind === 'camera') showSidebar('camera', activeSidebar.key);
     }
     function renderStatus() {
-      if (!snapshot) { status.textContent = dataError ? '地圖資料載入失敗，將自動重試' : '正在載入地圖資料…'; return; }
+      if (!snapshot) { statusEl.textContent = dataError ? '地圖資料載入失敗｜顯示備援座標，警報數未知｜將自動重試' : '正在載入地圖資料…'; return; }
       const counts = Object.values(snapshot.counts);
       const total = counts.reduce((sum, n) => sum + (Number.isInteger(n) && n >= 0 ? n : 0), 0);
-      const prefix = isCurrent() ? `${snapshot.date}｜今日警報 ${total} 筆` : `資料日期 ${snapshot.date}｜尚未取得今日資料`;
-      status.textContent = `${prefix}｜${markers.size} 支監視器${dataError ? '｜更新失敗，保留上次資料' : ''}`;
+      const prefix = isCurrent() ? `${snapshot.date}｜今日已知警報 ${total} 筆${counts.length < snapshot.cameras.length ? "（部分未知）" : ""}` : `資料日期 ${snapshot.date}｜尚未取得今日資料`;
+      statusEl.textContent = `${prefix}｜${markers.size} 支監視器${dataError ? '｜更新失敗，保留上次資料' : ''}`;
+    }
+    // 同時支援 counts-only 與新版 events-by-camera 格式。
+    function normalizeSnapshot(data) {
+      const isObject = v => v && typeof v === 'object' && !Array.isArray(v);
+      if (!data || typeof data.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date) ||
+          !Array.isArray(data.cameras) || (!isObject(data.counts) && !isObject(data.events) && !Array.isArray(data.events))) {
+        throw new Error('map_violations.json 格式不符');
+      }
+      const counts = {};
+      for (const cam of data.cameras) {
+        const id = String(cam.id);
+        const n = data.counts?.[id];
+        const rows = Array.isArray(data.events)
+          ? data.events.filter(row => row && String(row.camera_id ?? '') === id)
+          : data.events?.[id] ?? data.events?.[cam.name];
+        if (Number.isInteger(n) && n >= 0) counts[id] = n;
+        else if (Array.isArray(rows)) counts[id] = rows.length;
+        // 缺少該監視器的資料時保留未知，不當成零筆。
+      }
+      return {...data, counts};
+    }
+    async function fetchSnapshot(url) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
+      try {
+        const res = await fetch(url, {cache: 'no-store', signal: controller.signal});
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return normalizeSnapshot(await res.json());
+      } finally { clearTimeout(timer); }
     }
     async function loadViolationData() {
       if (loading) return; loading = true;
       try {
-        const res = await fetch(DATA_URL, {cache: 'no-store'});
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (!data || typeof data.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date) ||
-            !Array.isArray(data.cameras) || !data.counts || typeof data.counts !== 'object' || Array.isArray(data.counts)) {
-          throw new Error('map_violations.json 格式不符');
+        let data;
+        try {
+          data = await fetchSnapshot(DATA_URL);
+          // Pages 尚未部署最新 JSON 時，嘗試 main 分支的公開原始檔。
+          if (data.date !== today()) {
+            try {
+              const raw = await fetchSnapshot(FALLBACK_DATA_URL);
+              if (raw.date >= data.date) data = raw;
+            } catch (err) { console.warn('備援 JSON 暫時無法讀取:', err); }
+          }
+        } catch (err) {
+          console.warn('Pages JSON 載入失敗，嘗試 GitHub 原始檔:', err);
+          data = await fetchSnapshot(FALLBACK_DATA_URL);
         }
         snapshot = data; dataError = false;
       } catch (err) { dataError = true; console.error('載入地圖 JSON 失敗:', err); }
@@ -329,9 +377,12 @@
         if (activeSidebar?.kind === 'cow') showSidebar('cow', activeSidebar.key);
       }
     }
+    renderCameras();
+    renderStatus();
     loadViolationData();
     loadCowData();
     setInterval(() => { loadViolationData(); loadCowData(); }, REFRESH_MS);
+  })();
   </script>
 
 <a href="https://discord.gg/Sxb7GxagfY" target="_blank" id="discord-button" title="點我加入 Discord 探索更多功能">
