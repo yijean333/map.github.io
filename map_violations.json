@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "date": "2026-12-08",
+  "date": "2026-12-09",
   "cameras": [
     {
       "id": 4,
@@ -50,44 +50,7 @@
     "11": [],
     "13": [],
     "19": [],
-    "20": [
-      {
-        "id": 7032,
-        "time": "2026-12-08T17:27:11+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1579791442891513856/wrong_way_f1855985_t8221_1796722030053.jpg?ex=6b191eef&is=6b17cd6f&hm=40ec12dac4cb6cfc879b81bce8cd33a2091c220330ba9c8894644432522e2af7&"
-      },
-      {
-        "id": 7031,
-        "time": "2026-12-08T15:37:45+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1579763904542679090/wrong_way_f1707094_t7027_1796715464382.jpg?ex=6b190549&is=6b17b3c9&hm=e17d8e29d50024f83c02736ff79a75c393d8ea70e4782c417ff65260248dc045&"
-      },
-      {
-        "id": 7030,
-        "time": "2026-12-08T13:40:15+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1579734331457278033/wrong_way_f1546734_t5843_1796708414266.jpg?ex=6b18e9be&is=6b17983e&hm=991200d94cb8581214b4cb8bfd774d06188fa28e0f7b8e9362d1a64150972c80&"
-      },
-      {
-        "id": 7029,
-        "time": "2026-12-08T13:16:43+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1579728409356009603/wrong_way_f1514627_t5575_1796707001652.jpg?ex=6b18e43a&is=6b1792ba&hm=a097cf979c7f68fbb2152cc760f86643f74eb85ae9b32a2e3b41056997bfdcfa&"
-      },
-      {
-        "id": 7028,
-        "time": "2026-12-08T13:14:27+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1579727838532214834/wrong_way_f1511533_t5538_1796706865575.jpg?ex=6b18e3b2&is=6b179232&hm=f54cea87079354e964a22da547f0744a8b79dc243d038fba2d8d38deebf69e33&"
-      },
-      {
-        "id": 7027,
-        "time": "2026-12-08T13:13:12+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1579727524240429097/wrong_way_f1509835_t5519_1796706790998.jpg?ex=6b18e367&is=6b1791e7&hm=44afc3d0482d2d2efc2e3183494551f45ed4c248002926a1f9ad8fa0cc1249ac&"
-      }
-    ],
+    "20": [],
     "21": [],
     "12": []
   }
