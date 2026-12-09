@@ -57,7 +57,14 @@
         "image_url": "https://cdn.discordapp.com/attachments/1496766262728982628/1580254353724547264/wrong_way_f463402_t1762_1796832396151.jpg?ex=6b1ace0d&is=6b197c8d&hm=c5e51a0b0db17bdf141cae2b1a4c5b5358357ce08d3b01567e8d2d529d13a8f1&"
       }
     ],
-    "20": [],
+    "20": [
+      {
+        "id": 7103,
+        "time": "2026-12-10T00:07:26+08:00",
+        "category": "wrong_way",
+        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1580254552580694097/wrong_way_f4280028_t20616_1796832443995.jpg?ex=6b1ace3d&is=6b197cbd&hm=b8ac820b0584e48d7249e7361bdf481082a87f12f95f5f7a75318af8f0f74a50&"
+      }
+    ],
     "21": [],
     "12": []
   }
