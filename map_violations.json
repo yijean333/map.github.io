@@ -48,6 +48,12 @@
   "events": {
     "4": [
       {
+        "id": 7083,
+        "time": "2026-12-09T16:57:04+08:00",
+        "category": "wrong_way",
+        "image_url": "https://cdn.discordapp.com/attachments/1496790798115536946/1580146249217347604/wrong_way_f90025_t2015_1796806622201.jpg?ex=6b1a695f&is=6b1917df&hm=8bf2ec5cc240372076bfeeb723ee029cba1f44971b74e2727dd4423969d2354a&"
+      },
+      {
         "id": 7075,
         "time": "2026-12-09T16:26:04+08:00",
         "category": "wrong_way",
