@@ -48,6 +48,18 @@
   "events": {
     "4": [
       {
+        "id": 7106,
+        "time": "2026-12-10T06:55:59+08:00",
+        "category": "wrong_way",
+        "image_url": "https://cdn.discordapp.com/attachments/1496790798115536946/1580357374131306743/wrong_way_f829938_t6424_1796856958402.jpg?ex=6b1b2dff&is=6b19dc7f&hm=4c0feee996331f5f78b8632fca5be0f5111e2e077bba8a66bdd4a50fee6a55e9&"
+      },
+      {
+        "id": 7105,
+        "time": "2026-12-10T06:55:35+08:00",
+        "category": "wrong_way",
+        "image_url": "https://cdn.discordapp.com/attachments/1496790798115536946/1580357268560543897/wrong_way_f829572_t6414_1796856933151.jpg?ex=6b1b2de6&is=6b19dc66&hm=d91f226c7df370ad525bcf0086de5f861abe1732dde73174c22b86d0f0f7ec7a&"
+      },
+      {
         "id": 7104,
         "time": "2026-12-10T06:54:32+08:00",
         "category": "wrong_way",
