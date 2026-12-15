@@ -76,6 +76,11 @@
     .camera-pin.normal { background: #777; }
     .camera-pin.alert { background: #d62828; }
     .camera-pin.unknown { background: #777; border-style: dashed; }
+    .cow-alert {
+      outline: 3px solid #d62828;
+      border-radius: 6px;
+      box-shadow: 0 0 8px rgba(214, 40, 40, 0.8);
+    }
   </style>
 </head>
 <body>
@@ -206,9 +211,12 @@
         if (!cam || cam.id === undefined || cam.id === null) continue;
         const id = String(cam.id); byId.set(id, { ...byId.get(id), ...cam });
       }
-      return [...byId.values()].filter(c => typeof c.name === 'string' &&
+      return [...byId.values()].filter(c =>
+        String(c.id) !== '-1001' &&
+        typeof c.name === 'string' &&
         typeof c.lat === 'number' && typeof c.lng === 'number' &&
-        Number.isFinite(c.lat) && Number.isFinite(c.lng) && Math.abs(c.lat) <= 90 && Math.abs(c.lng) <= 180);
+        Number.isFinite(c.lat) && Number.isFinite(c.lng) &&
+        Math.abs(c.lat) <= 90 && Math.abs(c.lng) <= 180);
     }
     function resetMap() {
       const points = [...markers.values()].map(x => x.marker.getLatLng());
@@ -222,15 +230,42 @@
       activeSidebar = {kind, key}; sidebar.replaceChildren();
       const close = el('button', '×', 'sidebar-close'); close.type = 'button'; close.setAttribute('aria-label', '關閉側欄');
       close.addEventListener('click', hideSidebar); sidebar.append(close);
+      
       if (kind === 'cow') {
         sidebar.append(el('h2', `${key} 違規紀錄`));
         const rows = cowRecords(key);
-        if (!rows.length) sidebar.append(el('p', cowData ? '今天尚未發現違規事件' : '資料尚未載入'));
+      
+        const ready = key === '測試牛1'
+          ? isCurrent() && countFor({id: -1001}) !== null
+          : !!cowData;
+      
+        if (key === '測試牛1') {
+          line(sidebar, '資料日期：', snapshot?.date ?? '未載入');
+          line(sidebar, '今日測試警報數：',
+            ready ? `${countFor({id: -1001})} 筆` : '尚未取得今日資料');
+        }
+      
+        if (!rows.length) {
+          sidebar.append(el('p',
+            ready ? '目前沒有事件明細' : '資料尚未載入'));
+        }
+      
         for (const item of rows) {
           const div = el('div', undefined, 'violation-item');
-          line(div, '時間：', recordTime(item)); line(div, '車種：', item.vehicle ?? '未提供');
-          safeImage(div, item.image_url); sidebar.append(div);
+      
+          if (key === '測試牛1') {
+            line(div, '事件類型：',
+              categoryName(item.category ?? item.type));
+            line(div, '時間：', displayTime(item));
+          } else {
+            line(div, '時間：', recordTime(item));
+            line(div, '車種：', item.vehicle ?? '未提供');
+          }
+      
+          safeImage(div, item.image_url);
+          sidebar.append(div);
         }
+        
       } else {
         const entry = markers.get(String(key));
         if (!entry) { hideSidebar(); return; }
@@ -344,33 +379,151 @@
         }
         snapshot = data; dataError = false;
       } catch (err) { dataError = true; console.error('載入地圖 JSON 失敗:', err); }
-      finally { loading = false; renderCameras(); renderStatus(); }
+      finally {
+        loading = false;
+        renderCameras();
+        renderStatus();
+      
+        const entry = cowMarkers.get('測試牛1');
+      
+        if (entry) {
+          entry.marker.setIcon(getCowIcon(entry.cam.name));
+          entry.marker.setPopupContent(cowPopup(entry.cam));
+        }
+      
+        if (
+          activeSidebar?.kind === 'cow' &&
+          activeSidebar.key === '測試牛1'
+        ) {
+          showSidebar('cow', '測試牛1');
+        }
+      }
     }
 
-    // 牛牛原有功能：保留 cow.jpg、三個原始座標，以及舊版今日紀錄查詢。
-    const cowIcon = L.icon({iconUrl: 'cow.jpg', iconSize: [35, 35], iconAnchor: [17, 34], popupAnchor: [0, -30]});
-    function cowRecords(name) {
-      const rows = cowData?.[name];
-      return Array.isArray(rows) ? rows.filter(item => recordTime(item).startsWith(today()))
-        .sort((a, b) => recordTime(b).localeCompare(recordTime(a))) : [];
+    // 牛牛圖示與 DEMO 事件
+const DEMO_COW_ID = -1001;
+
+const cowIcon = L.icon({
+  iconUrl: 'cow.jpg',
+  iconSize: [35, 35],
+  iconAnchor: [17, 34],
+  popupAnchor: [0, -30]
+});
+
+const cowAlertIcon = L.icon({
+  iconUrl: 'cow.jpg',
+  iconSize: [35, 35],
+  iconAnchor: [17, 34],
+  popupAnchor: [0, -30],
+  className: 'cow-alert'
+});
+
+function getCowIcon(name) {
+  if (
+    name === '測試牛1' &&
+    countFor({id: DEMO_COW_ID}) > 0
+  ) {
+    return cowAlertIcon;
+  }
+
+  return cowIcon;
+}
+
+function cowRecords(name) {
+  // 牛1：讀取新版 Map Sync 的 DEMO 事件
+  if (name === '測試牛1') {
+    return recordsFor({
+      id: DEMO_COW_ID,
+      name: name
+    });
+  }
+
+  // 牛2、牛3：維持原本的資料來源
+  const rows = cowData?.[name];
+
+  return Array.isArray(rows)
+    ? rows.filter(item =>
+        recordTime(item).startsWith(today()))
+      .sort((a, b) =>
+        recordTime(b).localeCompare(recordTime(a)))
+    : [];
+}
+
+function cowPopup(cam) {
+  const div = el('div');
+  div.append(el('b', cam.name));
+
+  const rows = cowRecords(cam.name);
+
+  // 牛1使用新版 DEMO 資料
+  if (cam.name === '測試牛1') {
+    const n = countFor({id: DEMO_COW_ID});
+
+    line(div, '今日測試警報數：',
+      n === null ? '尚未取得今日資料' : `${n} 筆`);
+
+    if (n === 0) {
+      div.append(el('div', '今天尚未發現測試事件'));
     }
-    function cowPopup(cam) {
-      const div = el('div'); div.append(el('b', cam.name));
-      const rows = cowRecords(cam.name);
-      if (!cowData) div.append(el('div', cowError ? '資料載入失敗' : '資料尚未載入'));
-      else if (!rows.length) div.append(el('div', '今天尚未發現違規事件'));
-      else {
-        line(div, '最後違規時間：', recordTime(rows[0])); line(div, '車種：', rows[0].vehicle ?? '未提供');
-        const btn = el('button', '查看全部', 'view-all-btn'); btn.type = 'button';
-        btn.addEventListener('click', () => showSidebar('cow', cam.name)); div.append(btn);
-      }
-      return div;
+
+    if (rows.length) {
+      line(div, '最新事件：',
+        categoryName(rows[0].category ?? rows[0].type));
+
+      line(div, '時間：', displayTime(rows[0]));
+
+      const btn = el('button', '查看全部', 'view-all-btn');
+      btn.type = 'button';
+
+      btn.addEventListener('click', () =>
+        showSidebar('cow', cam.name));
+
+      div.append(btn);
     }
-    for (const cam of cows) {
-      const marker = L.marker([cam.lat, cam.lng], {icon: cowIcon}).addTo(map).bindPopup(cowPopup(cam));
-      cowMarkers.set(cam.name, {marker, cam});
-      marker.on('popupopen', () => { marker.setPopupContent(cowPopup(cam)); loadCowData(); });
+
+    return div;
+  }
+
+  // 牛2、牛3保留原本功能
+  if (!cowData) {
+    div.append(el('div',
+      cowError ? '資料載入失敗' : '資料尚未載入'));
+  } else if (!rows.length) {
+    div.append(el('div', '今天尚未發現違規事件'));
+  } else {
+    line(div, '最後違規時間：', recordTime(rows[0]));
+    line(div, '車種：', rows[0].vehicle ?? '未提供');
+
+    const btn = el('button', '查看全部', 'view-all-btn');
+    btn.type = 'button';
+
+    btn.addEventListener('click', () =>
+      showSidebar('cow', cam.name));
+
+    div.append(btn);
+  }
+
+  return div;
+}
+
+for (const cam of cows) {
+  const marker = L.marker(
+    [cam.lat, cam.lng],
+    {icon: getCowIcon(cam.name)}
+  ).addTo(map).bindPopup(cowPopup(cam));
+
+  cowMarkers.set(cam.name, {marker, cam});
+
+  marker.on('popupopen', () => {
+    marker.setPopupContent(cowPopup(cam));
+
+    if (cam.name === '測試牛1') {
+      loadViolationData();
+    } else {
+      loadCowData();
     }
+  });
+}
     async function loadCowData() {
       if (cowLoading) return; cowLoading = true;
       try {
