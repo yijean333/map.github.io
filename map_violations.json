@@ -108,6 +108,18 @@
     ],
     "20": [
       {
+        "id": 7157,
+        "time": "2026-12-16T13:24:32+08:00",
+        "category": "collision",
+        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1582629482169372835/collision_f159393_t1354_1358_1797398671831.jpg?ex=6b237210&is=6b222090&hm=9e5bccc1d1e235960179b40e4f42c85d0e6edf62a61aa0780a3cdfc6d6a3abf3&"
+      },
+      {
+        "id": 7156,
+        "time": "2026-12-16T13:24:01+08:00",
+        "category": "collision",
+        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1582629349272854569/collision_f158733_t1355_1354_1797398640063.jpg?ex=6b2371f0&is=6b222070&hm=f57fd96d7f1bac5364f0ec49110b9a775b5cd39b8cbcc3f5437ab7ce205d99bd&"
+      },
+      {
         "id": 7155,
         "time": "2026-12-16T12:59:03+08:00",
         "category": "wrong_way",
