@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "cameras": [
     {
       "id": 4,
@@ -48,138 +48,9 @@
   "events": {
     "4": [],
     "11": [],
-    "13": [
-      {
-        "id": 7151,
-        "time": "2026-12-16T11:29:17+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1389411426111590530/1582600477185417348/wrong_way_f52_t3_1797391756017.jpg?ex=6b23570d&is=6b22058d&hm=f963583fb7b6a85cc4948d1c8abcfbe0c5359049b9ce2e67401da8b972cb67ef&"
-      },
-      {
-        "id": 7150,
-        "time": "2026-12-16T11:25:46+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1389411426111590530/1582599590731980961/wrong_way_f52_t3_1797391544215.jpg?ex=6b235639&is=6b2204b9&hm=2523ac47ba5e128273d5d2ab6522c34c8db449e7afcaa080c2cc9afa0bb3a3e3&"
-      },
-      {
-        "id": 7148,
-        "time": "2026-12-16T01:09:35+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1389411426111590530/1582444525245300746/wrong_way_f52_t3_1797354573084.jpg?ex=6b22c5cf&is=6b21744f&hm=e1eb836a0af1cb46b8a32fea685a33a46aa20dc425a49d3bdf3719d7fe0f8e27&"
-      },
-      {
-        "id": 7147,
-        "time": "2026-12-16T00:45:38+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1389411426111590530/1582438498399559832/wrong_way_f52_t3_1797353137594.jpg?ex=6b22c032&is=6b216eb2&hm=3f8fbe559e7ba0765ee796199ca0018f5082d093d105f24d6591d31096422da4&"
-      },
-      {
-        "id": 7146,
-        "time": "2026-12-16T00:44:46+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1389411426111590530/1582438280580833331/wrong_way_f52_t3_1797353084862.jpg?ex=6b22bffe&is=6b216e7e&hm=48f874134b08d599d59795f3bb40747ec33d5f9f5997905adff34144988798fb&"
-      },
-      {
-        "id": 7145,
-        "time": "2026-12-16T00:40:11+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1389411426111590530/1582437122994864218/wrong_way_f179_t12_1797352809093.jpg?ex=6b22beea&is=6b216d6a&hm=7dc1eda8f12326aabb379a53bb576d50ab4a672128b9765bf97501cfedf2bf30&"
-      },
-      {
-        "id": 7144,
-        "time": "2026-12-16T00:40:03+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1389411426111590530/1582437092942676048/wrong_way_f93_t6_1797352801016.jpg?ex=6b22bee3&is=6b216d63&hm=dea2388877d4caa696f652288deb334fbba470cda7da318c204435d76541a15e&"
-      },
-      {
-        "id": 7143,
-        "time": "2026-12-16T00:39:58+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1389411426111590530/1582437068280438814/wrong_way_f76_t3_1797352795835.jpg?ex=6b22bedd&is=6b216d5d&hm=00f882ec95cda78c6602aeb516338c30346b1e5ccabc6b7c4f2a70fb75acd325&"
-      }
-    ],
-    "19": [
-      {
-        "id": 7139,
-        "time": "2026-12-16T00:30:55+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1389411426111590530/1582434794623733781/wrong_way_f199_t2_1797352253655.jpg?ex=6b22bcbf&is=6b216b3f&hm=9d394989cce47c858a643434ccbafcb890e462ad071a897ff77c98dc47620455&"
-      }
-    ],
-    "20": [
-      {
-        "id": 7161,
-        "time": "2026-12-16T18:19:39+08:00",
-        "category": "collision",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1582703745383268403/collision_f561919_t4373_4372_1797416377250.jpg?ex=6b23b73a&is=6b2265ba&hm=1da4afceefe449ea9b6e5786299848eb05222a151bc09e6180ce4b851ef9105f&"
-      },
-      {
-        "id": 7160,
-        "time": "2026-12-16T17:48:52+08:00",
-        "category": "collision",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1582696002064744458/collision_f520029_t3900_3901_1797414530689.jpg?ex=6b23b003&is=6b225e83&hm=1a1a1b87b1ba330132c0de002a4e5db0f8d933fb4917dd7d6bfa86b61c8aee3a&"
-      },
-      {
-        "id": 7159,
-        "time": "2026-12-16T14:57:29+08:00",
-        "category": "collision",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1582652872045236254/collision_f286151_t2432_2430_1797404247961.jpg?ex=6b2387d8&is=6b223658&hm=d37d09312285e9338fa502cfbd151240786e05732d39941636f11b6366a4e586&"
-      },
-      {
-        "id": 7158,
-        "time": "2026-12-16T13:30:28+08:00",
-        "category": "collision",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1582630971902267392/collision_f167495_t1436_1434_1797399026770.jpg?ex=6b237373&is=6b2221f3&hm=ebc249b6833fd44302b925a4e9a101b197e91420a3ff51669aea931d7d4f2458&"
-      },
-      {
-        "id": 7157,
-        "time": "2026-12-16T13:24:32+08:00",
-        "category": "collision",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1582629482169372835/collision_f159393_t1354_1358_1797398671831.jpg?ex=6b237210&is=6b222090&hm=9e5bccc1d1e235960179b40e4f42c85d0e6edf62a61aa0780a3cdfc6d6a3abf3&"
-      },
-      {
-        "id": 7156,
-        "time": "2026-12-16T13:24:01+08:00",
-        "category": "collision",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1582629349272854569/collision_f158733_t1355_1354_1797398640063.jpg?ex=6b2371f0&is=6b222070&hm=f57fd96d7f1bac5364f0ec49110b9a775b5cd39b8cbcc3f5437ab7ce205d99bd&"
-      },
-      {
-        "id": 7155,
-        "time": "2026-12-16T12:59:03+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1582623068751405187/wrong_way_f124682_t1030_1797397142079.jpg?ex=6b236c17&is=6b221a97&hm=7ab900d849229b4582bf785e31414d430496c9b7508bb480054fb68ab5ffefe6&"
-      },
-      {
-        "id": 7154,
-        "time": "2026-12-16T12:51:34+08:00",
-        "category": "collision",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1582621181692088391/collision_f114487_t937_940_1797396692170.jpg?ex=6b236a55&is=6b2218d5&hm=e108da4dc3dc13b0438292336677c0510eaa450d88893871483930060c7e8bb6&"
-      },
-      {
-        "id": 7153,
-        "time": "2026-12-16T12:06:57+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1582609956673298462/wrong_way_f53637_t352_1797394016102.jpg?ex=6b235fe1&is=6b220e61&hm=3dd1fb48651358a253f453169d9df3f8d9db1fd8a27f1d11ec81a0f0bf821051&"
-      },
-      {
-        "id": 7152,
-        "time": "2026-12-16T11:46:40+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1582604852658180166/wrong_way_f25981_t133_1797392799204.jpg?ex=6b235b20&is=6b2209a0&hm=8f14a95fc509ed7659aff72ed29a4b78977b64347b951dbf03ba59574e7c05c7&"
-      },
-      {
-        "id": 7149,
-        "time": "2026-12-16T01:13:43+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1389411426111590530/1582445564748898415/wrong_way_f263_t3_1797354821887.jpg?ex=6b22c6c7&is=6b217547&hm=96f518cf966e7f75781a12d74d09e4418de898f4c8d4d67b02f32b5f16bd2e13&"
-      },
-      {
-        "id": 7138,
-        "time": "2026-12-16T00:27:59+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1389411426111590530/1582434052403892447/wrong_way_f249_t2_1797352076997.jpg?ex=6b22bc0e&is=6b216a8e&hm=ba9892a767b9cb35ebf996fb89165881d012bf164ddbe94083c2645a0907f6e7&"
-      }
-    ],
+    "13": [],
+    "19": [],
+    "20": [],
     "21": [],
     "12": []
   }
