@@ -52,6 +52,12 @@
     "19": [],
     "20": [
       {
+        "id": 7187,
+        "time": "2026-12-19T14:40:13+08:00",
+        "category": "wrong_way",
+        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1583735689516818473/wrong_way_f3457880_t11280_1797662411502.jpg?ex=6b27784c&is=6b2626cc&hm=37bbe1d2bade7725aa70f27afe8b2ad6c418b9ea97ccec912a0736a7bd71dcc2&"
+      },
+      {
         "id": 7186,
         "time": "2026-12-19T10:30:02+08:00",
         "category": "wrong_way",
