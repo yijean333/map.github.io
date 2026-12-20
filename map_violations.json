@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "cameras": [
     {
       "id": 4,
@@ -50,38 +50,7 @@
     "11": [],
     "13": [],
     "19": [],
-    "20": [
-      {
-        "id": 7193,
-        "time": "2026-12-20T20:59:18+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1584193476449402971/wrong_way_f5956392_t14823_1797771556957.jpg?ex=6b2922a5&is=6b27d125&hm=b111a5a713fa428162edd3e246f9cfd71ef70e505e417c5f07603fd209a6dd8b&"
-      },
-      {
-        "id": 7192,
-        "time": "2026-12-20T12:58:05+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1584072377656938567/wrong_way_f5296596_t13234_1797742685065.jpg?ex=6b28b1dd&is=6b27605d&hm=b46c60a5990f7eaf9ec9934ccb47eabf6d2b747adb5cf42b251464b4a8553ed7&"
-      },
-      {
-        "id": 7191,
-        "time": "2026-12-20T09:55:25+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1584026403643465849/wrong_way_f5045738_t12790_1797731723400.jpg?ex=6b28870c&is=6b27358c&hm=328fb6f6b78d5562a356c807a7f8b8abb25d832f829dfd4fa112e4e815371f72&"
-      },
-      {
-        "id": 7190,
-        "time": "2026-12-20T06:49:34+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1583979634368716950/wrong_way_f4790426_t12339_1797720572588.jpg?ex=6b285b7d&is=6b2709fd&hm=9a3cb1cba132104b7314499b93d7a1a38e1247baa6b2703b11c05e9bf1865810&"
-      },
-      {
-        "id": 7189,
-        "time": "2026-12-20T06:49:26+08:00",
-        "category": "wrong_way",
-        "image_url": "https://cdn.discordapp.com/attachments/1496766381100630096/1583979600843907204/wrong_way_f4790366_t12338_1797720564554.jpg?ex=6b285b75&is=6b2709f5&hm=5b6c5f900833c9ae7ac93dc1fb313d2086a2d18c728ed9d85b2517c7dbe51fe6&"
-      }
-    ],
+    "20": [],
     "21": [],
     "12": []
   }
